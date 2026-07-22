@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>Cyber Warrior | Insights</title>
+
+    <!-- Bootstrap 5, Font Awesome, Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP for advanced animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- jQuery for Chatbot -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        :root {
+            --primary-cyan: #00e5ff;
+            --primary-dark: #00b8d4;
+            --bg-deep: #0a0e17;
+            --bg-card: #10141f;
+            --text-muted: #8e99b0;
+            --text-light: #eef2ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* ---- Styling Headings ---- */
+        .heading-cyber {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .heading-glow {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .sub-heading {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* ---- 3D Canvas Container ---- */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-3d {
+            background: rgba(10, 14, 23, 0.55);
+            backdrop-filter: blur(16px) perspective(800px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            transform-style: preserve-3d;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .glass-3d:hover {
+            transform: perspective(800px) rotateX(2deg) rotateY(4deg) scale(1.02);
+            border-color: var(--primary-cyan);
+            box-shadow: 0 20px 60px rgba(0, 229, 255, 0.15);
+        }
+
+        .navbar {
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(14px) perspective(600px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+            padding: 0.8rem 0;
+            z-index: 1050;
+        }
+
+        .navbar-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-cyan) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0 0.4rem;
+            color: var(--text-muted) !important;
+            transition: 0.3s;
+            position: relative;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-cyan);
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--primary-cyan);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-cyan) !important;
+        }
+
+        .btn-primary-cyber {
+            background: linear-gradient(105deg, var(--primary-cyan), var(--primary-dark));
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            color: #0a0e17;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary-cyber:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.4);
+            color: #0a0e17;
+        }
+
+        .btn-outline-cyber {
+            background: transparent;
+            border: 1.5px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-family: 'Rajdhani', sans-serif;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-outline-cyber:hover {
+            background: rgba(0, 229, 255, 0.1);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .hero-badge {
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 40px;
+            padding: 0.35rem 1.2rem;
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1.5px;
+            backdrop-filter: blur(4px);
+            text-transform: uppercase;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff, var(--primary-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .insight-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 1.8rem;
+            border: 1px solid rgba(0, 229, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .insight-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .insight-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.03) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.6s;
+            pointer-events: none;
+        }
+
+        .insight-card:hover::before {
+            opacity: 1;
+        }
+
+        .insight-card:hover {
+            transform: perspective(800px) rotateX(2deg) rotateY(4deg) translateY(-8px);
+            border-color: var(--primary-cyan);
+            box-shadow: 0 25px 50px rgba(0, 229, 255, 0.12);
+            background: #121724;
+        }
+
+        .insight-card .icon-3d {
+            font-size: 2.5rem;
+            color: var(--primary-cyan);
+            display: inline-block;
+            transition: 0.4s;
+            filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.15));
+        }
+
+        .insight-card:hover .icon-3d {
+            transform: translateZ(30px) scale(1.1) rotateY(10deg);
+            filter: drop-shadow(0 0 30px rgba(0, 229, 255, 0.3));
+        }
+
+        .tag-3d {
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 20px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            display: inline-block;
+            margin: 0.15rem;
+            transition: 0.3s;
+        }
+
+        .tag-3d:hover {
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--primary-cyan);
+            border-color: var(--primary-cyan);
+        }
+
+        .complaint-form {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 229, 255, 0.08);
+            transition: all 0.4s;
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        .complaint-form.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .complaint-form:hover {
+            border-color: rgba(0, 229, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 229, 255, 0.05);
+        }
+
+        .form-input-3d {
+            background: #11161f;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            color: #eef2ff !important;
+            transition: 0.3s;
+            width: 100%;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-input-3d:focus {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
+            background: #0f141e;
+            color: #eef2ff !important;
+            outline: none;
+        }
+
+        .form-input-3d::placeholder {
+            color: #6a7a8e;
+        }
+
+        .form-input-3d option {
+            background: #11161f;
+        }
+
+        .complaint-item {
+            background: rgba(16, 20, 31, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            border-left: 3px solid var(--primary-cyan);
+            transition: 0.3s;
+            margin-bottom: 0.8rem;
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .complaint-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .complaint-item:hover {
+            background: rgba(16, 20, 31, 0.9);
+            transform: translateX(5px);
+        }
+
+        .complaint-item .status-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            color: var(--primary-cyan);
+        }
+
+        .complaint-item .status-badge.resolved {
+            background: rgba(0, 255, 100, 0.12);
+            border-color: rgba(0, 255, 100, 0.2);
+            color: #00ff64;
+        }
+
+        .complaint-item .status-badge.assigned {
+            background: rgba(123, 47, 252, 0.12);
+            border-color: rgba(123, 47, 252, 0.2);
+            color: #7b2ffc;
+        }
+
+        .bg-grid-3d {
+            background-image: linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .section-tight {
+            padding-top: 40px;
+            padding-bottom: 40px;
+        }
+
+        /* ---- FOOTER (Homepage Style) ---- */
+        footer {
+            background: #070b12;
+            border-top: 1px solid rgba(0, 229, 255, 0.06);
+        }
+
+        footer h4,
+        footer h6 {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        footer p,
+        footer li {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .social-3d {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 229, 255, 0.06);
+            border-radius: 50%;
+            transition: 0.3s;
+            color: var(--text-muted);
+            border: 1px solid rgba(0, 229, 255, 0.08);
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .social-3d:hover {
+            background: var(--primary-cyan);
+            color: #0a0e17;
+            transform: translateY(-4px) scale(1.1) rotateY(360deg);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
+            border-color: var(--primary-cyan);
+            text-decoration: none;
+        }
+
+        .footer-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-cyan);
+            text-decoration: underline;
+        }
+
+        .footer-contact-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .footer-contact-link:hover {
+            color: var(--primary-cyan);
+        }
+
+        /* ---- Floating particles ---- */
+        .float-particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: var(--primary-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.3;
+            animation: floatParticle 20s infinite linear;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast-3d {
+            background: rgba(16, 20, 31, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--primary-cyan);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            color: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            margin-bottom: 0.8rem;
+            min-width: 300px;
+        }
+
+        .toast-3d.show {
+            transform: translateX(0);
+        }
+
+        .toast-3d .toast-icon {
+            color: var(--primary-cyan);
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        .view-all-link {
+            color: var(--primary-cyan);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .view-all-link:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        .tracking-id {
+            font-family: 'Orbitron', monospace;
+            color: var(--primary-cyan);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            font-size: 0.8rem;
+        }
+
+        .agent-tag {
+            background: rgba(0, 229, 255, 0.06);
+            border-radius: 20px;
+            padding: 0.1rem 0.7rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            display: inline-block;
+        }
+
+        .agent-tag i {
+            color: var(--primary-cyan);
+            opacity: 0.5;
+            margin-right: 3px;
+        }
+
+        /* ============================================================
+           CHATBOT STYLES
+           ============================================================ */
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00e5ff, #00b8d4);
+            color: #0a0e17;
+            border: none;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.3);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 60px rgba(0, 229, 255, 0.6);
+            }
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .chatbot-toggle .notification-dot {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            border: 2px solid #0a0e17;
+            animation: blinkDot 1.5s infinite;
+        }
+
+        @keyframes blinkDot {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 105px;
+            right: 30px;
+            width: 400px;
+            max-height: 550px;
+            background: rgba(16, 20, 31, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 24px;
+            display: none;
+            flex-direction: column;
+            z-index: 10000;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(0, 184, 212, 0.08));
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header .bot-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chatbot-header .bot-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00e5ff, #7b2ffc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #0a0e17;
+        }
+
+        .chatbot-header .bot-name {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            color: #00e5ff;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .chatbot-header .bot-status {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.65rem;
+            color: #00ff64;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chatbot-header .bot-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #00ff64;
+            border-radius: 50%;
+            display: inline-block;
+            animation: blinkDot 1.5s infinite;
+        }
+
+        .chatbot-header .api-status {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.05);
+            margin-left: 6px;
+        }
+
+        .chatbot-header .api-status.active {
+            color: #00ff64;
+            background: rgba(0, 255, 100, 0.08);
+        }
+
+        .chatbot-header .api-status.error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.08);
+        }
+
+        .chatbot-header button {
+            background: none;
+            border: none;
+            color: #8e99b0;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .chatbot-header button:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1.2rem;
+            overflow-y: auto;
+            max-height: 370px;
+            min-height: 200px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 229, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .chatbot-messages .bot-msg {
+            background: rgba(0, 229, 255, 0.06);
+            padding: 10px 16px;
+            border-radius: 16px 16px 16px 4px;
+            margin-bottom: 10px;
+            max-width: 88%;
+            color: #eef2ff;
+            font-size: 0.9rem;
+            font-family: 'Rajdhani', sans-serif;
+            border-left: 2px solid #00e5ff;
+            animation: msgIn 0.3s ease-out;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .chatbot-messages .user-msg {
+            background: rgba(0, 229, 255, 0.12);
+            padding: 10px 16px;
+            border-radius: 16px 16px 4px 16px;
+            margin-bottom: 10px;
+            margin-left: auto;
+            max-width: 88%;
+            color: #eef2ff;
+            font-size: 0.9rem;
+            font-family: 'Rajdhani', sans-serif;
+            border-right: 2px solid #00e5ff;
+            animation: msgIn 0.3s ease-out;
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chatbot-messages .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 16px;
+            background: rgba(0, 229, 255, 0.04);
+            border-radius: 16px;
+            max-width: 60px;
+            margin-bottom: 10px;
+        }
+
+        .chatbot-messages .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #00e5ff;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .chatbot-messages .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .chatbot-messages .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 0.8rem 1rem;
+            border-top: 1px solid rgba(0, 229, 255, 0.08);
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border: 1px solid rgba(0, 229, 255, 0.12);
+            border-radius: 40px;
+            background: #11161f;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+            font-size: 0.9rem;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .chatbot-input input:focus {
+            border-color: #00e5ff;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.05);
+        }
+
+        .chatbot-input input::placeholder {
+            color: #5a6a7e;
+        }
+
+        .chatbot-input button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            background: linear-gradient(105deg, #00e5ff, #00b8d4);
+            border-radius: 40px;
+            color: #0a0e17;
+            font-weight: 600;
+            font-family: 'Rajdhani', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .chatbot-input button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 2rem;
+            }
+            .section-tight {
+                padding-top: 25px;
+                padding-bottom: 25px;
+            }
+            .complaint-form {
+                padding: 1.2rem;
+            }
+            .toast-container {
+                top: 80px;
+                right: 10px;
+                left: 10px;
+            }
+            .toast-3d {
+                min-width: auto;
+                width: 100%;
+            }
+            .chatbot-window {
+                width: 92vw;
+                right: 4vw;
+                bottom: 95px;
+                max-height: 450px;
+            }
+            .chatbot-toggle {
+                bottom: 20px;
+                right: 20px;
+                width: 55px;
+                height: 55px;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== FLOATING PARTICLES ====== -->
+    <div id="particles-container"></div>
+
+    <!-- ====== THREE.JS 3D CANVAS BACKGROUND ====== -->
+    <div id="three-canvas"></div>
+
+    <!-- ====== TOAST NOTIFICATION ====== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ====== CHATBOT ====== -->
+    <button class="chatbot-toggle" id="chatbot-toggle">
+        <i class="fas fa-comment-dots"></i>
+        <span class="notification-dot"></span>
+    </button>
+
+    <div class="chatbot-window" id="chatbot-window">
+        <div class="chatbot-header">
+            <div class="bot-info">
+                <div class="bot-avatar"><i class="fas fa-robot"></i></div>
+                <div>
+                    <div class="bot-name">CYBER ASSISTANT</div>
+                    <div class="bot-status">
+                        Online
+                        <span class="api-status active" id="apiStatus">● AI Ready</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <button id="chatbot-minimize" title="Minimize"><i class="fas fa-minus"></i></button>
+                <button id="chatbot-close" title="Close"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="bot-msg">🛡️ Welcome to Cyber Warrior! I'm your AI-powered security assistant. How can I help you today?</div>
+            <div class="bot-msg">💡 You can ask me about our services, pricing, security tips, or report an issue. I'm powered by Google Gemini AI to give you the best answers!</div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your message..." />
+            <button id="chatbotSend"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- ====== MAIN CONTENT ====== -->
+    <div class="content-wrapper">
+
+        <!-- ====== NAVBAR ====== -->
+        <nav class="navbar navbar-expand-lg fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">CYBER<span style="color:#00e5ff;">WARRIOR</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"><i class="fas fa-bars text-white"></i></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                        <li class="nav-item"><a class="nav-link" href="capabilities.html">Capabilities</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="insights.html">Insights</a></li>
+                        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                    </ul>
+                    <div class="d-flex">
+                        <a href="login.html" class="btn btn-primary-cyber"><i class="fas fa-shield-halos me-2"></i>Client Portal</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ====== PAGE HEADER ====== -->
+        <section class="hero-section" style="min-height: 50vh; padding: 100px 0 40px 0;">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-8 mx-auto text-center">
+                        <div class="hero-badge mb-3" id="badge3d">
+                            <i class="fas fa-lightbulb me-2"></i> SECURITY INSIGHTS
+                        </div>
+                        <h1 class="display-3 fw-bold mb-3 heading-cyber" id="heroTitle">
+                            Intelligence-Driven <span class="gradient-text">Security Insights</span>
+                        </h1>
+                        <p class="lead text-secondary sub-heading" style="max-width: 700px; margin: 0 auto; font-size: 1.2rem;" id="heroDesc">
+                            Real-time threat intelligence, industry analysis, and actionable security recommendations from our global research team.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== INSIGHTS GRID ====== -->
+        <section class="section-tight bg-grid-3d" style="background-color: rgba(11, 15, 24, 0.9);">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <span class="hero-badge mb-2">LATEST INTELLIGENCE</span>
+                    <h2 class="section-title mb-2 heading-cyber">Threat Landscape <span class="gradient-text">Analysis</span></h2>
+                    <p class="text-secondary w-75 mx-auto sub-heading" style="font-size: 1.05rem;">Stay ahead of emerging threats with our curated insights from the frontlines of cyber defense.</p>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Insight 1 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="insight-card" id="insight1">
+                            <i class="fas fa-virus icon-3d"></i>
+                            <h5 class="fw-bold mt-3 heading-glow">Ransomware Evolution 2026</h5>
+                            <p class="text-secondary small sub-heading">Analysis of new ransomware variants targeting critical infrastructure and healthcare sectors.</p>
+                            <div class="mt-2">
+                                <span class="tag-3d">Ransomware</span>
+                                <span class="tag-3d">Critical Infrastructure</span>
+                                <span class="tag-3d">Healthcare</span>
+                            </div>
+                            <div class="mt-3 text-secondary small sub-heading">
+                                <i class="far fa-calendar-alt me-1"></i> June 2026
+                                <span class="mx-2">•</span>
+                                <i class="far fa-clock me-1"></i> 8 min read
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insight 2 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="insight-card" id="insight2">
+                            <i class="fas fa-cloud-upload-alt icon-3d"></i>
+                            <h5 class="fw-bold mt-3 heading-glow">Cloud Security Posture Report</h5>
+                            <p class="text-secondary small sub-heading">Q2 2026 cloud misconfiguration trends and best practices for multi-cloud environments.</p>
+                            <div class="mt-2">
+                                <span class="tag-3d">Cloud Security</span>
+                                <span class="tag-3d">Misconfiguration</span>
+                                <span class="tag-3d">Multi-Cloud</span>
+                            </div>
+                            <div class="mt-3 text-secondary small sub-heading">
+                                <i class="far fa-calendar-alt me-1"></i> May 2026
+                                <span class="mx-2">•</span>
+                                <i class="far fa-clock me-1"></i> 12 min read
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insight 3 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="insight-card" id="insight3">
+                            <i class="fas fa-robot icon-3d"></i>
+                            <h5 class="fw-bold mt-3 heading-glow">AI-Powered Threat Detection</h5>
+                            <p class="text-secondary small sub-heading">How machine learning is transforming threat detection and response in enterprise security.</p>
+                            <div class="mt-2">
+                                <span class="tag-3d">AI Security</span>
+                                <span class="tag-3d">Machine Learning</span>
+                                <span class="tag-3d">Threat Detection</span>
+                            </div>
+                            <div class="mt-3 text-secondary small sub-heading">
+                                <i class="far fa-calendar-alt me-1"></i> April 2026
+                                <span class="mx-2">•</span>
+                                <i class="far fa-clock me-1"></i> 10 min read
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insight 4 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="insight-card" id="insight4">
+                            <i class="fas fa-shield-halos icon-3d"></i>
+                            <h5 class="fw-bold mt-3 heading-glow">Zero-Trust Implementation Guide</h5>
+                            <p class="text-secondary small sub-heading">Step-by-step framework for implementing zero-trust architecture in large organizations.</p>
+                            <div class="mt-2">
+                                <span class="tag-3d">Zero-Trust</span>
+                                <span class="tag-3d">Framework</span>
+                                <span class="tag-3d">Enterprise</span>
+                            </div>
+                            <div class="mt-3 text-secondary small sub-heading">
+                                <i class="far fa-calendar-alt me-1"></i> March 2026
+                                <span class="mx-2">•</span>
+                                <i class="far fa-clock me-1"></i> 15 min read
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insight 5 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="insight-card" id="insight5">
+                            <i class="fas fa-user-secret icon-3d"></i>
+                            <h5 class="fw-bold mt-3 heading-glow">APT Group Activity Report</h5>
+                            <p class="text-secondary small sub-heading">Tracking advanced persistent threat groups and their evolving tactics, techniques, and procedures.</p>
+                            <div class="mt-2">
+                                <span class="tag-3d">APT</span>
+                                <span class="tag-3d">Threat Intelligence</span>
+                                <span class="tag-3d">TTPs</span>
+                            </div>
+                            <div class="mt-3 text-secondary small sub-heading">
+                                <i class="far fa-calendar-alt me-1"></i> February 2026
+                                <span class="mx-2">•</span>
+                                <i class="far fa-clock me-1"></i> 20 min read
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insight 6 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="insight-card" id="insight6">
+                            <i class="fas fa-code icon-3d"></i>
+                            <h5 class="fw-bold mt-3 heading-glow">DevSecOps Security Trends</h5>
+                            <p class="text-secondary small sub-heading">Latest trends in secure CI/CD pipelines, container security, and infrastructure as code.</p>
+                            <div class="mt-2">
+                                <span class="tag-3d">DevSecOps</span>
+                                <span class="tag-3d">CI/CD</span>
+                                <span class="tag-3d">Container Security</span>
+                            </div>
+                            <div class="mt-3 text-secondary small sub-heading">
+                                <i class="far fa-calendar-alt me-1"></i> January 2026
+                                <span class="mx-2">•</span>
+                                <i class="far fa-clock me-1"></i> 9 min read
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== COMPLAINT / FEEDBACK SECTION ====== -->
+        <section id="complaint" class="section-tight" style="background: #0b0f18;">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <span class="hero-badge">REPORT AN ISSUE</span>
+                        <h2 class="section-title mb-3 heading-cyber">Security Incident <span class="gradient-text">Reporting</span></h2>
+                        <p class="text-secondary sub-heading" style="font-size: 1.05rem;">Report security concerns, vulnerabilities, or incidents to our response team. All reports are treated with the highest confidentiality.</p>
+                        <div class="mt-3">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <i class="fas fa-lock text-primary-cyan" style="color: var(--primary-cyan);"></i>
+                                <span class="small text-secondary sub-heading">End-to-end encrypted submission</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <i class="fas fa-clock text-primary-cyan" style="color: var(--primary-cyan);"></i>
+                                <span class="small text-secondary sub-heading">24/7 incident response team</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas fa-shield-halos text-primary-cyan" style="color: var(--primary-cyan);"></i>
+                                <span class="small text-secondary sub-heading">Confidentiality guaranteed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="complaint-form" id="complaintFormContainer">
+                            <h5 class="fw-bold mb-3 heading-glow"><i class="fas fa-pen-alt me-2" style="color: var(--primary-cyan);"></i>Submit a Report</h5>
+                            <form id="complaintForm">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-input-3d" id="fullName" placeholder="Full Name" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="email" class="form-input-3d" id="email" placeholder="Email Address" required />
+                                    </div>
+                                    <div class="col-12">
+                                        <select class="form-input-3d" id="category" required>
+                                            <option value="">Select Category</option>
+                                            <option value="Security Breach">Security Breach</option>
+                                            <option value="Data Leak">Data Leak</option>
+                                            <option value="Unauthorized Access">Unauthorized Access</option>
+                                            <option value="Malware/Ransomware">Malware/Ransomware</option>
+                                            <option value="Phishing Attack">Phishing Attack</option>
+                                            <option value="Policy Violation">Policy Violation</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <select class="form-input-3d" id="priority" required>
+                                            <option value="">Priority Level</option>
+                                            <option value="Critical">Critical - Immediate Response</option>
+                                            <option value="High">High - Within 4 Hours</option>
+                                            <option value="Medium">Medium - Within 24 Hours</option>
+                                            <option value="Low">Low - Within 48 Hours</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <input type="text" class="form-input-3d" id="subject" placeholder="Subject / Title" required />
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea class="form-input-3d" id="description" rows="4" placeholder="Describe the issue in detail..." required></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary-cyber w-100 py-2">
+                                            <i class="fas fa-paper-plane me-2"></i>Submit Report
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== RECENT REPORTS SECTION (Last 3 only) ====== -->
+        <section id="recentReports" class="section-tight bg-grid-3d" style="background-color: rgba(11, 15, 24, 0.9);">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="hero-badge">RECENT REPORTS</span>
+                        <h2 class="section-title mb-0 heading-cyber">Latest <span class="gradient-text">Submissions</span></h2>
+                        <p class="text-secondary small mt-1 sub-heading">Showing the 3 most recent reports. <a href="dashboard.html" class="view-all-link">View all in Dashboard →</a></p>
+                    </div>
+                </div>
+
+                <div id="recentReportsContainer">
+                    <!-- Reports rendered by JS (last 3 only) -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== CONTACT / CTA ====== -->
+        <section id="contact" class="section-tight" style="background: #0a0e17;">
+            <div class="container">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-6">
+                        <span class="hero-badge">STAY CONNECTED</span>
+                        <h2 class="section-title mb-3 heading-cyber">Join Our <span class="gradient-text">Security Community</span></h2>
+                        <p class="text-secondary sub-heading" style="font-size: 1.05rem;">Subscribe to receive weekly threat intelligence briefings and security insights directly in your inbox.</p>
+                        <div class="d-flex gap-3 mt-3">
+                            <a href="#" class="social-3d"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="social-3d"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-3d"><i class="fab fa-github"></i></a>
+                            <a href="#" class="social-3d"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="glass-3d rounded-4 p-4 p-md-5">
+                            <form onsubmit="event.preventDefault(); showToast('success', 'Subscription confirmed! Check your email.');">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <input type="email" class="form-input-3d" placeholder="Enter your email" required />
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-primary-cyber w-100 py-2">
+                                            <i class="fas fa-envelope me-2"></i>Subscribe to Insights
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== FOOTER (Homepage Style) ====== -->
+        <footer class="pt-4 pb-3">
+            <div class="container">
+                <div class="row gy-3">
+                    <div class="col-md-4">
+                        <h4 class="fw-bold">CYBER<span style="color:#00e5ff;">WARRIOR</span></h4>
+                        <p class="text-secondary small" style="font-size: 0.95rem;">Redefining cyber resilience through intelligence-driven defense.</p>
+                        <div class="d-flex gap-2">
+                            <a href="https://www.linkedin.com/company/cyberwarrior" class="social-3d"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="https://twitter.com/cyberwarrior" class="social-3d"><i class="fab fa-twitter"></i></a>
+                            <a href="https://github.com/cyberwarrior" class="social-3d"><i class="fab fa-github"></i></a>
+                            <a href="https://www.youtube.com/c/CyberWarrior" class="social-3d"><i class="fab fa-youtube"></i></a>
+                            <a href="https://www.facebook.com/cyberwarrior" class="social-3d"><i class="fab fa-facebook-f"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="fw-bold">Quick Access</h6>
+                        <ul class="list-unstyled small">
+                            <li><a href="about.html" class="footer-link"><i class="fas fa-phone-alt me-2 text-cyan"></i>Incident Response Hotline</a></li>
+                            <li><a href="capabilities.html" class="footer-link"><i class="fas fa-shield-alt me-2 text-cyan"></i>Threat Intelligence Feed</a></li>
+                            <li><a href="insights.html" class="footer-link"><i class="fas fa-handshake me-2 text-cyan"></i>Partner Program</a></li>
+                            <li><a href="contact.html" class="footer-link"><i class="fas fa-briefcase me-2 text-cyan"></i>Careers</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="fw-bold">Global Command</h6>
+                        <p class="text-secondary small mb-1">
+                            <i class="fas fa-map-pin text-cyan me-2"></i>
+                            <a href="https://www.google.com/maps/search/aptech+north+nazaimabad+block+a/@24.9289342,67.0345444,15z/data=!3m1!4b1?entry=ttu&g_ep=EgoyMDI2MDcwOC4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="footer-contact-link">Aptech North Nazaimabad, Block A</a>
+                        </p>
+                        <p class="text-secondary small">
+                            <i class="fas fa-envelope text-cyan me-2"></i>
+                            <a href="https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox" target="_blank" class="footer-contact-link">intel@cyberwarrior.com</a>
+                        </p>
+                        <p class="text-secondary small">
+                            <i class="fas fa-phone-alt text-cyan me-2"></i>
+                            <a href="tel:+18449222923" class="footer-contact-link">+1 (844) 922-2923</a>
+                        </p>
+                    </div>
+                </div>
+                <hr class="border-secondary opacity-25 my-3">
+                <div class="text-center text-secondary small">© 2026 Cyber Warrior — Global Cyber Defense. All intelligence is proprietary.</div>
+            </div>
+        </footer>
+
+    </div>
+    <!-- ====== END CONTENT WRAPPER ====== -->
+
+    <!-- ====== THREE.JS 3D BACKGROUND ====== -->
+    <script>
+        (function() {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0e17);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.getElementById('three-canvas').appendChild(renderer.domElement);
+
+            const particlesGeo = new THREE.BufferGeometry();
+            const particlesCount = 1800;
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorArray = new Float32Array(particlesCount * 3);
+
+            for (let i = 0; i < particlesCount * 3; i += 3) {
+                posArray[i] = (Math.random() - 0.5) * 80;
+                posArray[i+1] = (Math.random() - 0.5) * 80;
+                posArray[i+2] = (Math.random() - 0.5) * 80;
+                const r = 0.0 + 0.1 * Math.random();
+                const g = 0.8 + 0.2 * Math.random();
+                const b = 0.9 + 0.1 * Math.random();
+                colorArray[i] = r;
+                colorArray[i+1] = g;
+                colorArray[i+2] = b;
+            }
+
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.18,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending,
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+            const ringGeo = new THREE.TorusGeometry(6, 0.15, 16, 100);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: 0x00e5ff,
+                emissive: 0x007a8a,
+                emissiveIntensity: 0.4,
+                transparent: true,
+                opacity: 0.25
+            });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 3;
+            ring.rotation.z = Math.PI / 5;
+            scene.add(ring);
+
+            const ambient = new THREE.AmbientLight(0x223344);
+            scene.add(ambient);
+            const light = new THREE.PointLight(0x00e5ff, 0.8, 50);
+            light.position.set(10, 10, 10);
+            scene.add(light);
+
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particlesMesh.rotation.x += 0.00015;
+                particlesMesh.rotation.y += 0.00025;
+                ring.rotation.y += 0.003;
+                ring.rotation.x = Math.PI / 3 + Math.sin(Date.now() * 0.0003) * 0.1;
+                camera.position.x += (mouseX * 2 - camera.position.x) * 0.01;
+                camera.position.y += (-mouseY * 1.5 - camera.position.y) * 0.01;
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            const container = document.getElementById('particles-container');
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'float-particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (15 + Math.random() * 25) + 's';
+                p.style.animationDelay = (Math.random() * 20) + 's';
+                p.style.width = (2 + Math.random() * 4) + 'px';
+                p.style.height = p.style.width;
+                container.appendChild(p);
+            }
+        })();
+    </script>
+
+    <!-- ====== CHATBOT SYSTEM ====== -->
+    <script>
+        $(document).ready(function () {
+
+            // ---------- API Configuration ----------
+            const GEMINI_API_KEY =  'AQ.Ab8RN6IzIvu9IBNsLLD5nKWWiU0Nqa7-tOtXWSwtR-eXo1g83g';
+            const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + GEMINI_API_KEY;
+            
+            const SYSTEM_PROMPT = `You are Cyber Assistant, an AI-powered cyber security expert for Cyber Warrior company. 
+        Your role is to help users with cyber security questions. Keep responses concise, friendly, and professional.
+        Company Info:
+        - Cyber Warrior was founded in 2017
+        - We offer: Adversary Simulation, Threat Intelligence, Cloud Security, MDR, Zero-Trust, Offensive Security
+        - Global offices: Arlington (USA), London (UK), Singapore (APAC)
+        - Certifications: ISO 27001, SOC2, CREST, NCSC
+        - Emergency Hotline: +1 (844) 922-2923
+        
+        Keep responses under 200 words. Use bullet points for lists. Be helpful and security-focused.`;
+
+            let isApiAvailable = true;
+
+            function checkApiKey() {
+                const statusEl = document.getElementById('apiStatus');
+                if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY') {
+                    statusEl.textContent = '● API Key Required';
+                    statusEl.className = 'api-status error';
+                    isApiAvailable = false;
+                    return false;
+                }
+                statusEl.textContent = '● AI Ready';
+                statusEl.className = 'api-status active';
+                isApiAvailable = true;
+                return true;
+            }
+
+            async function getAIResponse(userMessage) {
+                if (!isApiAvailable) {
+                    return fallbackResponse(userMessage);
+                }
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: SYSTEM_PROMPT },
+                                    { text: 'User: ' + userMessage }
+                                ]
+                            }],
+                            generationConfig: {
+                                temperature: 0.7,
+                                maxOutputTokens: 500,
+                                topP: 0.9,
+                            }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        return fallbackResponse(userMessage);
+                    }
+
+                    const data = await response.json();
+                    const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (aiText) {
+                        return aiText;
+                    } else {
+                        return fallbackResponse(userMessage);
+                    }
+
+                } catch (error) {
+                    return fallbackResponse(userMessage);
+                }
+            }
+
+            function fallbackResponse(msg) {
+                const lower = msg.toLowerCase().trim();
+
+                if (lower.match(/^(hi|hello|hey|hola|yo|sup|greetings|good morning|good evening|gm)/)) {
+                    return '👋 Hello! Welcome to Cyber Warrior. I\'m your security assistant. How can I help you today?';
+                }
+                if (lower.includes('service') || lower.includes('offer') || lower.includes('what do you do')) {
+                    return '🔐 We offer: Adversary Simulation, Threat Intelligence, Cloud Security, MDR, Zero-Trust, and Offensive Security. Which would you like to know more about?';
+                }
+                if (lower.includes('red team') || lower.includes('adversary')) {
+                    return '🎯 Adversary Simulation includes red team exercises, purple team collaboration, and breach attack simulation to validate your defenses.';
+                }
+                if (lower.includes('cloud') || lower.includes('aws') || lower.includes('azure')) {
+                    return '☁️ Cloud Native Security includes CSPM, CWPP, IaC scanning, and DevSecOps for AWS, Azure, and GCP environments.';
+                }
+                if (lower.includes('mdr') || lower.includes('detection') || lower.includes('response')) {
+                    return '🛡️ MDR provides 24/7 SOC monitoring, SOAR automation, proactive threat hunting, and advanced endpoint telemetry.';
+                }
+                if (lower.includes('zero trust') || lower.includes('ztna')) {
+                    return '🔒 Zero Trust Architecture includes identity-centric micro-segmentation, ZTNA, and continuous verification.';
+                }
+                if (lower.includes('price') || lower.includes('cost') || lower.includes('pricing')) {
+                    return '💰 Pricing is customized based on your organization size, security needs, and scope of services. Contact our sales team for a quote.';
+                }
+                if (lower.includes('emergency') || lower.includes('urgent') || lower.includes('attack')) {
+                    return '🚨 EMERGENCY: Call our 24/7 Incident Response Hotline: +1 (844) 922-2923 immediately!';
+                }
+                if (lower.includes('complaint') || lower.includes('report') || lower.includes('issue')) {
+                    return '📋 Submit a complaint through our Contact page. Our team will respond within 2 hours. For emergencies, call +1 (844) 922-2923.';
+                }
+                if (lower.includes('about') || lower.includes('company') || lower.includes('who are you')) {
+                    return '🏢 Cyber Warrior was founded in 2017. We combine elite intelligence, military-grade tactics, and AI-driven defense to protect critical infrastructure worldwide.';
+                }
+                if (lower.includes('thank')) {
+                    return 'You\'re welcome! 😊 Stay secure! 🛡️';
+                }
+                if (lower.includes('bye') || lower.includes('goodbye')) {
+                    return '👋 Goodbye! Stay safe out there. Take care!';
+                }
+
+                return '🤖 I\'m here to help with cyber security questions. Ask me about our services, pricing, security tips, or report an issue. For emergencies, call +1 (844) 922-2923.';
+            }
+
+            function addTypingIndicator() {
+                $('#chatbotMessages').append(`
+                    <div class="typing-indicator" id="typingIndicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                `);
+                const msgs = $('#chatbotMessages');
+                msgs.scrollTop(msgs[0].scrollHeight);
+            }
+
+            function removeTypingIndicator() {
+                $('#typingIndicator').remove();
+            }
+
+            function addBotMessage(text) {
+                const formatted = text.replace(/\n/g, '<br>');
+                $('#chatbotMessages').append(`<div class="bot-msg">${formatted}</div>`);
+                const msgs = $('#chatbotMessages');
+                msgs.scrollTop(msgs[0].scrollHeight);
+            }
+
+            function addUserMessage(text) {
+                $('#chatbotMessages').append(`<div class="user-msg">${text}</div>`);
+                const msgs = $('#chatbotMessages');
+                msgs.scrollTop(msgs[0].scrollHeight);
+            }
+
+            async function sendMessage() {
+                const input = $('#chatbotInput');
+                const msg = input.val().trim();
+                if (!msg) return;
+
+                addUserMessage(msg);
+                input.val('');
+                addTypingIndicator();
+
+                try {
+                    const response = await getAIResponse(msg);
+                    removeTypingIndicator();
+                    addBotMessage(response);
+                } catch (error) {
+                    removeTypingIndicator();
+                    addBotMessage('⚠️ Sorry, I encountered an error. Please try again.');
+                }
+            }
+
+            // ---- Chatbot Toggle ----
+            $('#chatbot-toggle').on('click', function () {
+                $('#chatbot-window').toggleClass('active');
+                if ($('#chatbot-window').hasClass('active')) {
+                    $('#chatbotInput').focus();
+                    const msgs = $('#chatbotMessages');
+                    msgs.scrollTop(msgs[0].scrollHeight);
+                }
+            });
+
+            // ---- Close Chatbot ----
+            $('#chatbot-close').on('click', function () {
+                $('#chatbot-window').removeClass('active');
+            });
+
+            // ---- Minimize Chatbot ----
+            $('#chatbot-minimize').on('click', function () {
+                $('#chatbot-window').removeClass('active');
+            });
+
+            // ---- Send on button click ----
+            $('#chatbotSend').on('click', sendMessage);
+
+            // ---- Send on Enter key ----
+            $('#chatbotInput').on('keypress', function (e) {
+                if (e.which === 13) sendMessage();
+            });
+
+            // ---- Close on ESC ----
+            $(document).on('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    $('#chatbot-window').removeClass('active');
+                }
+            });
+
+            // ---- Check API on load ----
+            checkApiKey();
+
+        });
+    </script>
+
+    <!-- ====== COMPLAINT SYSTEM WITH LOCAL STORAGE ====== -->
+    <script>
+        // ====== TOAST ======
+        function showToast(type, message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast-3d';
+
+            const icon = type === 'success' ? 'fa-check-circle' :
+                         type === 'error' ? 'fa-exclamation-circle' :
+                         type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+
+            const color = type === 'success' ? '#00ff64' :
+                          type === 'error' ? '#ff4444' :
+                          type === 'warning' ? '#ffaa00' : '#00e5ff';
+
+            toast.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas ${icon} toast-icon" style="color: ${color};"></i>
+                    <span style="flex: 1;">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: #6a7a8e; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 5000);
+        }
+
+        // ====== AGENTS ======
+        const AGENTS = {
+            'CW-AGT-001': { name: 'Sarah Chen', expertise: ['Security Breach', 'Data Leak', 'Unauthorized Access'] },
+            'CW-AGT-002': { name: 'Marcus Okonkwo', expertise: ['Malware/Ransomware', 'Phishing Attack', 'Security Breach'] },
+            'CW-AGT-003': { name: 'Dr. Elena Volkov', expertise: ['Data Leak', 'Phishing Attack', 'Other'] },
+            'CW-AGT-004': { name: 'James Harrington', expertise: ['Unauthorized Access', 'Malware/Ransomware', 'Security Breach'] }
+        };
+
+        // ====== FIND BEST AGENT ======
+        function findBestAgent(category) {
+            let bestAgent = null;
+            let bestScore = -1;
+            for (const [id, agent] of Object.entries(AGENTS)) {
+                let score = 0;
+                if (agent.expertise.includes(category)) score += 3;
+                for (const exp of agent.expertise) {
+                    if (category.toLowerCase().includes(exp.toLowerCase()) ||
+                        exp.toLowerCase().includes(category.toLowerCase())) {
+                        score += 1;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestAgent = { id, name: agent.name };
+                }
+            }
+            return bestAgent;
+        }
+
+        // ====== GENERATE TRACKING ID ======
+        function generateTrackingId() {
+            const date = new Date();
+            const year = date.getFullYear();
+            const complaints = JSON.parse(localStorage.getItem('cyberComplaints') || '[]');
+            const count = complaints.length + 1;
+            return `CW-${year}-${String(count).padStart(3, '0')}`;
+        }
+
+        // ====== LOAD RECENT REPORTS (Last 3) ======
+        function loadRecentReports() {
+            const complaints = JSON.parse(localStorage.getItem('cyberComplaints') || '[]');
+            const container = document.getElementById('recentReportsContainer');
+
+            // Get last 3 reports (most recent first)
+            const recent = complaints.slice(-3).reverse();
+
+            if (recent.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-3d rounded-4 p-5 text-center">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h5>No reports submitted yet</h5>
+                            <p class="small sub-heading">Submit your first report using the form above.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            recent.forEach((complaint) => {
+                const statusClass = complaint.status === 'Resolved' ? 'resolved' :
+                                   complaint.status === 'Assigned' ? 'assigned' : '';
+                const agentName = complaint.assignedTo ? 
+                    (AGENTS[complaint.assignedTo] ? AGENTS[complaint.assignedTo].name : complaint.assignedTo) : 
+                    'Not assigned yet';
+
+                html += `
+                    <div class="complaint-item">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start">
+                            <div class="flex-grow-1 me-2">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="tracking-id">${complaint.trackingId || 'CW-2026-XXX'}</span>
+                                    <span class="status-badge ${statusClass}">${complaint.status || 'Pending'}</span>
+                                    ${complaint.assignedTo ? `<span class="agent-tag"><i class="fas fa-user-tie me-1"></i>${agentName}</span>` : ''}
+                                </div>
+                                <h6 class="fw-bold mb-1 heading-glow">${complaint.subject}</h6>
+                                <div class="d-flex flex-wrap gap-2 mb-1">
+                                    <span class="tag-3d">${complaint.category}</span>
+                                    <span class="tag-3d">Priority: ${complaint.priority || 'Medium'}</span>
+                                </div>
+                                <div class="text-secondary small sub-heading">
+                                    <i class="far fa-user me-1"></i>${complaint.name}
+                                    <span class="mx-2">•</span>
+                                    <i class="far fa-calendar-alt me-1"></i>${new Date(complaint.date).toLocaleDateString()}
+                                </div>
+                            </div>
+                            <div class="mt-2 mt-md-0">
+                                <span class="tech-tag" style="background: rgba(0,229,255,0.1); color: var(--primary-cyan);">
+                                    <i class="fas fa-clock me-1"></i> Recent
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ====== SAVE COMPLAINT ======
+        function saveComplaint(complaintData) {
+            const complaints = JSON.parse(localStorage.getItem('cyberComplaints') || '[]');
+
+            const bestAgent = findBestAgent(complaintData.category);
+
+            const newComplaint = {
+                trackingId: generateTrackingId(),
+                ...complaintData,
+                date: new Date().toISOString(),
+                status: bestAgent ? 'Assigned' : 'Pending',
+                assignedTo: bestAgent ? bestAgent.id : null,
+                assignedAt: bestAgent ? new Date().toISOString() : null,
+                autoAssigned: true,
+                priority: complaintData.priority || 'Medium'
+            };
+
+            complaints.push(newComplaint);
+            localStorage.setItem('cyberComplaints', JSON.stringify(complaints));
+
+            window.dispatchEvent(new Event('storage'));
+            loadRecentReports();
+            return newComplaint;
+        }
+
+        // ====== HANDLE FORM SUBMISSION ======
+        document.getElementById('complaintForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const category = document.getElementById('category').value;
+            const priority = document.getElementById('priority').value;
+            const subject = document.getElementById('subject').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!name || !email || !category || !priority || !subject || !description) {
+                showToast('error', 'Please fill in all fields.');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showToast('error', 'Please enter a valid email address.');
+                return;
+            }
+
+            const complaintData = { name, email, category, priority, subject, description };
+            const saved = saveComplaint(complaintData);
+            const agentName = saved.assignedTo ? AGENTS[saved.assignedTo]?.name || 'an agent' : 'pending review';
+            showToast('success', `Report submitted! ${saved.assignedTo ? 'Assigned to ' + agentName : 'Pending agent assignment.'}`);
+
+            this.reset();
+        });
+
+        // ====== INITIAL LOAD ======
+        document.addEventListener('DOMContentLoaded', loadRecentReports);
+
+        // Listen for changes from other tabs
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'cyberComplaints') {
+                loadRecentReports();
+            }
+        });
+
+        // Auto-refresh every 15 seconds
+        setInterval(loadRecentReports, 15000);
+    </script>
+
+    <!-- GSAP Animations -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero
+        gsap.from("#badge3d", { duration: 0.8, opacity: 0, y: 30, ease: "power3.out" });
+        gsap.from("#heroTitle", { duration: 1, opacity: 0, y: 40, delay: 0.2, ease: "power3.out" });
+        gsap.from("#heroDesc", { duration: 0.8, opacity: 0, y: 30, delay: 0.3, ease: "power3.out" });
+
+        // Insight Cards
+        gsap.utils.toArray('.insight-card').forEach(el => {
+            gsap.fromTo(el, { opacity: 0, y: 50, rotationX: 10 }, {
+                opacity: 1,
+                y: 0,
+                rotationX: 0,
+                duration: 0.7,
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 88%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+
+        // Complaint Form
+        gsap.fromTo('.complaint-form', { opacity: 0, x: 30 }, {
+            opacity: 1,
+            x: 0,
+            duration: 0.8,
+            scrollTrigger: {
+                trigger: '.complaint-form',
+                start: 'top 85%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Recent Reports
+        gsap.utils.toArray('#recentReportsContainer .complaint-item').forEach(el => {
+            gsap.fromTo(el, { opacity: 0, x: -30 }, {
+                opacity: 1,
+                x: 0,
+                duration: 0.6,
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 90%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+
+    </script>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        select.form-input-3d option {
+            background: #11161f;
+            color: #eef2ff;
+            padding: 8px;
+        }
+
+        select.form-input-3d option:hover {
+            background: var(--primary-cyan);
+            color: #0a0e17;
+        }
+
+        select.form-input-3d {
+            appearance: auto;
+            color: #eef2ff;
+        }
+
+        select.form-input-3d:invalid {
+            color: #6a7a8e;
+        }
+
+        select.form-input-3d option:first-child {
+            color: #6a7a8e;
+        }
+
+        .view-all-link {
+            color: var(--primary-cyan);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .view-all-link:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+    </style>
+
+</body>
+</html>

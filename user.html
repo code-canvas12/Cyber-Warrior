@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>Cyber Warrior | User Panel</title>
+
+    <!-- Bootstrap 5, Font Awesome, Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        :root {
+            --primary-cyan: #00e5ff;
+            --primary-dark: #00b8d4;
+            --primary-purple: #7b2ffc;
+            --bg-deep: #0a0e17;
+            --bg-card: #10141f;
+            --text-muted: #8e99b0;
+            --text-light: #eef2ff;
+            --good: #00ff64;
+            --warn: #ffc107;
+            --bad: #ff6b6b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .heading-cyber {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .heading-glow {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .sub-heading {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        ::selection { background: rgba(0,229,255,0.25); color: #fff; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.25); border-radius: 10px; }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .user-wrapper {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        /* ====== NAVBAR ====== */
+        .dash-nav {
+            background: rgba(10, 14, 23, 0.92);
+            backdrop-filter: blur(20px) perspective(800px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.08);
+            padding: 0.8rem 1.8rem;
+            margin-bottom: 25px;
+            border-radius: 0 0 24px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .dash-nav .brand {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #fff 0%, var(--primary-cyan) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .dash-nav .brand i {
+            color: var(--primary-cyan);
+            margin-right: 8px;
+            font-size: 1.4rem;
+        }
+
+        .dash-nav .brand .user-tag {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: 'Rajdhani', sans-serif;
+            margin-left: 10px;
+            background: rgba(0, 229, 255, 0.06);
+            padding: 0.15rem 0.8rem;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 229, 255, 0.08);
+            letter-spacing: 1px;
+        }
+
+        .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+        .user-badge {
+            background: rgba(0, 229, 255, 0.06);
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            border-radius: 40px;
+            padding: 0.25rem 1rem 0.25rem 0.25rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .user-badge:hover { border-color: rgba(0, 229, 255, 0.3); }
+
+        .user-badge .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0a0e17;
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .user-badge .user-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .user-badge .user-info .name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .user-badge .user-info .role {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .btn-logout {
+            background: rgba(255, 107, 107, 0.08);
+            border: 1px solid rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            transition: 0.3s;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.1);
+        }
+
+        .btn-primary-cyber {
+            background: linear-gradient(105deg, var(--primary-cyan), var(--primary-dark));
+            border: none;
+            padding: 0.5rem 1.3rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            color: #0a0e17;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary-cyber:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.4);
+            color: #0a0e17;
+        }
+
+        /* ====== NOTIFICATION BELL ====== */
+        .notif-bell-wrap { position: relative; }
+
+        .notif-bell {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 229, 255, 0.06);
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary-cyan);
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .notif-bell:hover { background: rgba(0, 229, 255, 0.14); transform: scale(1.08); }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: linear-gradient(135deg, #ff6b6b, #ff3d3d);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            min-width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+            border: 2px solid var(--bg-deep);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.6);
+        }
+
+        .notif-panel {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: rgba(11, 15, 24, 0.98);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            z-index: 60;
+            opacity: 0;
+            transform: translateY(-12px) scale(0.95);
+            pointer-events: none;
+            transition: 0.25s cubic-bezier(.4,0,.2,1);
+        }
+
+        .notif-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+        .notif-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.1rem;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.06);
+            position: sticky;
+            top: 0;
+            background: rgba(11, 15, 24, 0.98);
+        }
+
+        .notif-panel-header h6 {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .notif-panel-header .np-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: 0.2s;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        .notif-panel-header .np-actions button:hover { color: var(--primary-cyan); }
+
+        .notif-item {
+            padding: 0.7rem 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            gap: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .notif-item:hover { background: rgba(0, 229, 255, 0.04); }
+        .notif-item.unread { background: rgba(0, 229, 255, 0.04); }
+
+        .notif-item .notif-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--primary-cyan);
+        }
+
+        .notif-item.n-resolved .notif-icon { background: rgba(0, 255, 100, 0.1); color: var(--good); }
+        .notif-item.n-progress .notif-icon { background: rgba(255, 193, 7, 0.1); color: var(--warn); }
+
+        .notif-item .notif-body p { margin: 0; line-height: 1.3; }
+        .notif-item .notif-title { font-weight: 700; font-size: 0.8rem; font-family: 'Space Grotesk', sans-serif; }
+        .notif-item .notif-msg { font-size: 0.74rem; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; }
+        .notif-item .notif-time { color: var(--text-muted); font-size: 0.64rem; margin-top: 2px; font-family: 'Rajdhani', sans-serif; }
+
+        .notif-empty {
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .notif-empty i { font-size: 2.2rem; opacity: 0.15; display: block; margin-bottom: 0.5rem; }
+
+        /* ====== TOAST / ALERT NOTIFICATIONS (Mobile Style) ====== */
+        #toastStack {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+        }
+
+        .cw-toast {
+            background: rgba(11, 15, 24, 0.98);
+            border-left: 4px solid var(--primary-cyan);
+            border-radius: 16px;
+            padding: 0.9rem 1.2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+            transform: translateX(130%);
+            opacity: 0;
+            animation: toastIn 0.5s cubic-bezier(.34,1.56,.64,1) forwards, toastOut 0.4s ease forwards 5.5s;
+            min-width: 280px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 229, 255, 0.08);
+        }
+
+        @keyframes toastIn { to { transform: translateX(0); opacity: 1; } }
+        @keyframes toastOut { to { transform: translateX(130%); opacity: 0; } }
+
+        .cw-toast .toast-icon {
+            font-size: 1.2rem;
+            color: var(--primary-cyan);
+            margin-top: 2px;
+            flex-shrink: 0;
+            width: 28px;
+            text-align: center;
+        }
+
+        .cw-toast .toast-content {
+            flex: 1;
+        }
+
+        .cw-toast .toast-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .cw-toast .toast-msg {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .cw-toast .toast-time {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            opacity: 0.5;
+            margin-top: 2px;
+        }
+
+        .cw-toast.toast-resolved { border-color: var(--good); }
+        .cw-toast.toast-resolved .toast-icon { color: var(--good); }
+        .cw-toast.toast-progress { border-color: var(--warn); }
+        .cw-toast.toast-progress .toast-icon { color: var(--warn); }
+        .cw-toast.toast-assigned { border-color: #4dd0e1; }
+        .cw-toast.toast-assigned .toast-icon { color: #4dd0e1; }
+        .cw-toast.toast-pending { border-color: #ffc107; }
+        .cw-toast.toast-pending .toast-icon { color: #ffc107; }
+
+        /* ====== WELCOME BANNER ====== */
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.04), rgba(0, 184, 212, 0.02));
+            border: 1px solid rgba(0, 229, 255, 0.06);
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-banner h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.1rem;
+        }
+
+        .welcome-banner h3 span { color: var(--primary-cyan); }
+
+        .welcome-banner p {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+
+        /* ====== MINI STATS ====== */
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .mini-stat {
+            background: rgba(16, 20, 31, 0.6);
+            backdrop-filter: blur(12px) perspective(600px);
+            border: 1px solid rgba(0, 229, 255, 0.06);
+            border-radius: 20px;
+            padding: 1.1rem 1.2rem;
+            transition: all 0.4s;
+            transform-style: preserve-3d;
+        }
+
+        .mini-stat:hover {
+            transform: perspective(600px) rotateX(3deg) rotateY(5deg) translateY(-6px);
+            border-color: rgba(0, 229, 255, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 229, 255, 0.08);
+        }
+
+        .mini-stat .m-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-cyan);
+            line-height: 1;
+        }
+
+        .mini-stat .m-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.2rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        .mini-stat.stat-resolved .m-num { color: var(--good); }
+        .mini-stat.stat-progress .m-num { color: var(--warn); }
+
+        @media (max-width: 768px) { .mini-stats { grid-template-columns: repeat(2, 1fr); } }
+
+        /* ====== GLASS CARDS ====== */
+        .glass-card {
+            background: rgba(16, 20, 31, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 229, 255, 0.05);
+            border-radius: 24px;
+            padding: 1.5rem 1.5rem;
+            transition: 0.3s;
+            height: 100%;
+        }
+
+        .glass-card:hover { border-color: rgba(0, 229, 255, 0.12); }
+
+        .glass-card .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .glass-card .card-title i {
+            color: var(--primary-cyan);
+            margin-right: 0.6rem;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--good);
+            display: inline-block;
+            box-shadow: 0 0 8px var(--good);
+            animation: livePulse 1.4s infinite;
+        }
+
+        @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        .live-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        /* ====== COMPLAINT CARDS ====== */
+        .complaint-card {
+            background: rgba(16, 20, 31, 0.4);
+            border: 1px solid rgba(0, 229, 255, 0.04);
+            border-radius: 16px;
+            padding: 0.9rem 1.2rem;
+            transition: 0.3s;
+            margin-bottom: 0.7rem;
+        }
+
+        .complaint-card:hover {
+            border-color: rgba(0, 229, 255, 0.12);
+            transform: translateX(6px);
+            background: rgba(16, 20, 31, 0.6);
+        }
+
+        .complaint-card .tracking-id {
+            font-family: 'Orbitron', monospace;
+            color: var(--primary-cyan);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+        }
+
+        .complaint-card .complaint-subject {
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0.15rem 0;
+        }
+
+        .complaint-card .complaint-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .complaint-card .complaint-meta i {
+            color: var(--primary-cyan);
+            opacity: 0.5;
+            width: 16px;
+        }
+
+        .status-badge {
+            padding: 0.15rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: inline-block;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.12);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.12);
+        }
+
+        .status-resolved {
+            background: rgba(0, 255, 100, 0.08);
+            color: var(--good);
+            border: 1px solid rgba(0, 255, 100, 0.1);
+        }
+
+        .status-assigned {
+            background: rgba(0, 229, 255, 0.05);
+            color: #4dd0e1;
+            border: 1px solid rgba(0, 229, 255, 0.05);
+        }
+
+        .status-inprogress {
+            background: rgba(255, 193, 7, 0.08);
+            color: var(--warn);
+            border: 1px solid rgba(255, 193, 7, 0.1);
+        }
+
+        .progress-track {
+            height: 3px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-track .fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+            width: 0%;
+            transition: width 0.8s cubic-bezier(.4,0,.2,1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 1.5rem 0.5rem;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--text-muted);
+            opacity: 0.15;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state h6 {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .empty-state p {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ====== LINK CHECKER ====== */
+        .link-checker-input {
+            background: #11161f;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 16px;
+            padding: 0.7rem 1.2rem;
+            color: #eef2ff !important;
+            transition: 0.3s;
+            width: 100%;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .link-checker-input:focus {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
+            background: #0f141e;
+            color: #eef2ff !important;
+            outline: none;
+        }
+
+        .link-checker-input::placeholder { color: #6a7a8e; }
+
+        .link-checker-wrap {
+            display: flex;
+            gap: 10px;
+        }
+
+        .link-checker-wrap .btn-primary-cyber { padding: 0.45rem 1.2rem; font-size: 0.85rem; }
+
+        .result-safe {
+            background: rgba(0, 255, 100, 0.08);
+            border: 1px solid rgba(0, 255, 100, 0.2);
+            color: #00ff64;
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .result-suspicious {
+            background: rgba(255, 193, 7, 0.08);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .result-danger {
+            background: rgba(255, 107, 107, 0.08);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .scan-checklist { margin-top: 0.8rem; }
+
+        .scan-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.3rem 0;
+            font-size: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            opacity: 0;
+            transform: translateX(-8px);
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .scan-item.show { animation: scanIn 0.3s forwards; }
+
+        @keyframes scanIn { to { opacity: 1; transform: translateX(0); } }
+
+        .scan-item .scan-ico { width: 18px; text-align: center; }
+        .scan-item.pending .scan-ico i { animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .scan-item.ok .scan-ico { color: var(--good); }
+        .scan-item.warn .scan-ico { color: var(--warn); }
+        .scan-item.bad .scan-ico { color: var(--bad); }
+        .scan-item .scan-detail { color: var(--text-muted); font-size: 0.65rem; margin-left: auto; }
+
+        .gauge-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-top: 0.8rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: 0.5s;
+        }
+
+        .gauge-wrap.show { opacity: 1; transform: translateY(0); }
+
+        .gauge-ring-bg { stroke: rgba(255, 255, 255, 0.08); }
+        .gauge-ring-fill { stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1); }
+
+        .gauge-center-txt {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            fill: #eef2ff;
+        }
+
+        .gauge-verdict-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .gauge-verdict-sub {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ====== TIPS CARDS ====== */
+        .tip-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 1rem 0.6rem;
+            border: 1px solid rgba(0, 229, 255, 0.08);
+            transition: 0.4s;
+            height: 100%;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .tip-card:hover {
+            border-color: var(--primary-cyan);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 229, 255, 0.05);
+        }
+
+        .tip-card .tip-icon {
+            font-size: 1.6rem;
+            color: var(--primary-cyan);
+            margin-bottom: 0.3rem;
+            display: inline-block;
+        }
+
+        .tip-card h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 0.1rem;
+        }
+
+        .tip-card p {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+            line-height: 1.2;
+        }
+
+        .tip-card .click-hint {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            opacity: 0.4;
+            margin-top: 0.2rem;
+        }
+
+        /* ====== TIP DETAIL MODAL ====== */
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.08);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-header {
+            border-color: rgba(0, 229, 255, 0.06);
+        }
+
+        .modal-header .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-body {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .modal-body .tip-detail-icon {
+            font-size: 3rem;
+            color: var(--primary-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body .tip-detail-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body .tip-detail-desc {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .modal-body .tip-detail-points {
+            margin-top: 1rem;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .modal-body .tip-detail-points li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.04);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .modal-body .tip-detail-points li i {
+            color: var(--primary-cyan);
+            margin-right: 0.5rem;
+        }
+
+        .btn-close-white {
+            filter: invert(1);
+        }
+
+        /* ====== RESPONSIVE ====== */
+        .row.g-3 { --bs-gutter-y: 0.8rem; }
+        .row.g-4 { --bs-gutter-y: 1.2rem; }
+
+        @media (max-width: 768px) {
+            .user-wrapper { padding: 10px; }
+            .dash-nav { flex-direction: column; gap: 12px; padding: 0.8rem 1rem; }
+            .nav-right { width: 100%; justify-content: space-between; }
+            .welcome-banner { flex-direction: column; text-align: center; padding: 1rem; }
+            .welcome-banner h3 { font-size: 1.2rem; }
+            .welcome-banner p { font-size: 0.85rem; }
+            .glass-card { padding: 1rem 1rem; }
+            .glass-card .card-title { font-size: 0.9rem; }
+            .mini-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .mini-stat { padding: 0.8rem; }
+            .mini-stat .m-num { font-size: 1.6rem; }
+            .link-checker-wrap { flex-direction: column; }
+            .link-checker-wrap .btn-primary-cyber { width: 100%; }
+            .notif-panel { width: 92vw; right: -50px; }
+            .gauge-wrap { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .tip-card { padding: 0.8rem 0.4rem; }
+            .tip-card .tip-icon { font-size: 1.3rem; }
+            .tip-card h6 { font-size: 0.7rem; }
+            .tip-card p { font-size: 0.6rem; }
+            #toastStack { max-width: 95vw; right: 10px; left: 10px; top: 10px; }
+            .cw-toast { min-width: auto; width: 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .user-badge .user-info .name { font-size: 0.7rem; }
+            .user-badge .user-info .role { font-size: 0.5rem; }
+            .btn-logout { font-size: 0.65rem; padding: 0.2rem 0.7rem; }
+            .dash-nav .brand { font-size: 1.1rem; }
+            .dash-nav .brand i { font-size: 1rem; }
+            .dash-nav .user-tag { font-size: 0.5rem; padding: 0.05rem 0.5rem; }
+            .user-badge { padding: 0.15rem 0.5rem 0.15rem 0.15rem; }
+            .user-badge .avatar { width: 26px; height: 26px; font-size: 0.65rem; }
+            .mini-stat .m-num { font-size: 1.3rem; }
+            .mini-stat .m-label { font-size: 0.55rem; }
+            .glass-card { padding: 0.8rem 0.8rem; }
+            .glass-card .card-title { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== 3D CANVAS ====== -->
+    <div id="three-canvas"></div>
+
+    <!-- ====== TOAST/ALERT NOTIFICATIONS ====== -->
+    <div id="toastStack"></div>
+
+    <!-- ====== TIP DETAIL MODAL ====== -->
+    <div class="modal fade" id="tipDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tipModalTitle">Tip Detail</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="tipModalBody">
+                    <!-- Content will be injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== USER DASHBOARD ====== -->
+    <div class="user-wrapper">
+
+        <!-- ====== NAVBAR ====== -->
+        <nav class="dash-nav">
+            <div class="brand">
+                <i class="fas fa-shield-virus"></i> CYBER<span style="color:#00e5ff;">WARRIOR</span>
+                <span class="user-tag"><i class="fas fa-user me-1"></i>User Panel</span>
+            </div>
+            <div class="nav-right">
+                <div class="notif-bell-wrap">
+                    <div class="notif-bell" id="notifBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                    </div>
+                    <div class="notif-panel" id="notifPanel">
+                        <div class="notif-panel-header">
+                            <h6><i class="fas fa-bell me-1"></i> Notifications</h6>
+                            <div class="np-actions">
+                                <button id="markAllReadBtn">Mark read</button>
+                                <button id="clearAllNotifBtn">Clear</button>
+                            </div>
+                        </div>
+                        <div id="notifList"></div>
+                    </div>
+                </div>
+                <span class="user-badge" id="userBadge">
+                    <span class="avatar" id="userAvatar">U</span>
+                    <span class="user-info">
+                        <span class="name" id="userName">User</span>
+                        <span class="role" id="userRole">User</span>
+                    </span>
+                </span>
+                <button class="btn-logout" id="userLogoutBtn">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- ====== WELCOME BANNER ====== -->
+        <div class="welcome-banner">
+            <div>
+                <h3>Welcome, <span id="welcomeName">User</span> 👋</h3>
+                <p>Track your complaints, get real-time alerts, and check suspicious links.</p>
+            </div>
+            <a href="index.html#contact" class="btn btn-primary-cyber"><i class="fas fa-plus me-2"></i>New Complaint</a>
+        </div>
+
+        <!-- ====== MINI STATS ====== -->
+        <div class="mini-stats">
+            <div class="mini-stat" id="ms1">
+                <div class="m-num" id="statTotal">0</div>
+                <div class="m-label">Total Reports</div>
+            </div>
+            <div class="mini-stat" id="ms2">
+                <div class="m-num" id="statOpen">0</div>
+                <div class="m-label">Pending / Assigned</div>
+            </div>
+            <div class="mini-stat stat-progress" id="ms3">
+                <div class="m-num" id="statProgress">0</div>
+                <div class="m-label">In Progress</div>
+            </div>
+            <div class="mini-stat stat-resolved" id="ms4">
+                <div class="m-num" id="statResolved">0</div>
+                <div class="m-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- ====== MAIN CONTENT ====== -->
+        <div class="row g-4">
+
+            <!-- ====== LEFT: My Complaints ====== -->
+            <div class="col-lg-6">
+                <div class="glass-card">
+                    <div class="card-title">
+                        <span><i class="fas fa-clipboard-list"></i>My Complaints</span>
+                        <span class="live-label"><span class="live-dot"></span>Live</span>
+                    </div>
+                    <div id="userComplaintList">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== RIGHT: Link Checker + Tips ====== -->
+            <div class="col-lg-6">
+                <!-- Link Checker -->
+                <div class="glass-card mb-3">
+                    <div class="card-title">
+                        <span><i class="fas fa-link"></i>Fraud Link Checker</span>
+                        <span class="live-label" id="scansDoneLabel"><i class="fas fa-shield-alt" style="color:var(--primary-cyan);"></i>0 scans</span>
+                    </div>
+                    <p class="text-secondary sub-heading" style="font-size:0.8rem; margin-bottom:0.3rem;">Paste a link to check if it's safe.</p>
+                    <div class="link-checker-wrap">
+                        <input type="text" class="link-checker-input" id="linkInput" placeholder="Paste URL here..." />
+                        <button class="btn btn-primary-cyber" id="checkLinkBtn"><i class="fas fa-search me-2"></i>Scan</button>
+                    </div>
+                    <div id="scanChecklist" class="scan-checklist"></div>
+                    <div id="gaugeWrap" class="gauge-wrap">
+                        <svg width="70" height="70" viewBox="0 0 70 70">
+                            <circle class="gauge-ring-bg" cx="35" cy="35" r="30" fill="none" stroke-width="5"></circle>
+                            <circle class="gauge-ring-fill" id="gaugeRing" cx="35" cy="35" r="30" fill="none" stroke-width="5" stroke="#00e5ff" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+                            <text x="35" y="39" text-anchor="middle" class="gauge-center-txt" id="gaugeText">0</text>
+                        </svg>
+                        <div>
+                            <div class="gauge-verdict-title" id="gaugeVerdict">—</div>
+                            <div class="gauge-verdict-sub" id="gaugeSub">Risk score out of 100</div>
+                        </div>
+                    </div>
+                    <div id="linkResult" class="mt-2"></div>
+                </div>
+
+                <!-- Security Tips -->
+                <div class="glass-card">
+                    <div class="card-title"><i class="fas fa-lightbulb"></i>Security Tips <span style="font-size:0.55rem; color:var(--text-muted); opacity:0.4;">click for details</span></div>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="tip-card" data-tip="strong-passwords">
+                                <div class="tip-icon"><i class="fas fa-lock"></i></div>
+                                <h6>Strong Passwords</h6>
+                                <p>12+ chars with symbols</p>
+                                <div class="click-hint"><i class="fas fa-info-circle"></i> Click</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="tip-card" data-tip="2fa">
+                                <div class="tip-icon"><i class="fas fa-shield-alt"></i></div>
+                                <h6>2FA Enabled</h6>
+                                <p>Two-factor auth</p>
+                                <div class="click-hint"><i class="fas fa-info-circle"></i> Click</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="tip-card" data-tip="phishing">
+                                <div class="tip-icon"><i class="fas fa-fish"></i></div>
+                                <h6>Avoid Phishing</h6>
+                                <p>Don't click unknown links</p>
+                                <div class="click-hint"><i class="fas fa-info-circle"></i> Click</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="tip-card" data-tip="wifi">
+                                <div class="tip-icon"><i class="fas fa-wifi"></i></div>
+                                <h6>Secure Wi-Fi</h6>
+                                <p>Use VPN on public Wi-Fi</p>
+                                <div class="click-hint"><i class="fas fa-info-circle"></i> Click</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="tip-card" data-tip="backup">
+                                <div class="tip-icon"><i class="fas fa-database"></i></div>
+                                <h6>Backup Data</h6>
+                                <p>Regular backups</p>
+                                <div class="click-hint"><i class="fas fa-info-circle"></i> Click</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="tip-card" data-tip="updates">
+                                <div class="tip-icon"><i class="fas fa-robot"></i></div>
+                                <h6>Stay Updated</h6>
+                                <p>Update software</p>
+                                <div class="click-hint"><i class="fas fa-info-circle"></i> Click</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ====== SCRIPTS ====== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ============================================================
+        //  THREE.JS 3D BACKGROUND
+        // ============================================================
+        (function() {
+            const container = document.getElementById('three-canvas');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0e17);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const particlesGeo = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorArray = new Float32Array(particlesCount * 3);
+
+            for (let i = 0; i < particlesCount * 3; i += 3) {
+                posArray[i] = (Math.random() - 0.5) * 70;
+                posArray[i+1] = (Math.random() - 0.5) * 70;
+                posArray[i+2] = (Math.random() - 0.5) * 70;
+                const r = 0.0 + 0.1 * Math.random();
+                const g = 0.7 + 0.3 * Math.random();
+                const b = 0.9 + 0.1 * Math.random();
+                colorArray[i] = r;
+                colorArray[i+1] = g;
+                colorArray[i+2] = b;
+            }
+
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.15,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.5,
+                blending: THREE.AdditiveBlending,
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+            const ringGeo = new THREE.TorusGeometry(5, 0.12, 16, 80);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: 0x00e5ff,
+                emissive: 0x007a8a,
+                emissiveIntensity: 0.3,
+                transparent: true,
+                opacity: 0.2
+            });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 3;
+            ring.rotation.z = Math.PI / 5;
+            scene.add(ring);
+
+            const ambient = new THREE.AmbientLight(0x223344);
+            scene.add(ambient);
+            const light = new THREE.PointLight(0x00e5ff, 0.6, 50);
+            light.position.set(10, 10, 10);
+            scene.add(light);
+
+            let mouseX = 0,
+                mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particlesMesh.rotation.x += 0.00012;
+                particlesMesh.rotation.y += 0.0002;
+                ring.rotation.y += 0.003;
+                ring.rotation.x = Math.PI / 3 + Math.sin(Date.now() * 0.0003) * 0.08;
+                camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.008;
+                camera.position.y += (-mouseY * 1.2 - camera.position.y) * 0.008;
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        })();
+
+
+        // ============================================================
+        //  USER DASHBOARD LOGIC
+        // ============================================================
+        $(document).ready(function() {
+
+            // ---- SESSION CHECK ----
+            const session = localStorage.getItem('userSession');
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            let user;
+            try {
+                user = JSON.parse(session);
+                if (user.type === 'dashboard' || user.role === 'admin' || user.role === 'agent') {
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+            } catch (e) {
+                localStorage.removeItem('userSession');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Display user info
+            $('#userAvatar').text(user.name.charAt(0).toUpperCase());
+            $('#userName').text(user.name);
+            $('#userRole').text('User');
+            $('#welcomeName').text(user.name);
+
+            // ---- AGENTS MAPPING ----
+            const AGENTS = {
+                'CW-AGT-001': 'Sarah Chen',
+                'CW-AGT-002': 'Marcus Okonkwo',
+                'CW-AGT-003': 'Dr. Elena Volkov',
+                'CW-AGT-004': 'James Harrington'
+            };
+
+            // ============================================================
+            //  TOAST/ALERT NOTIFICATION SYSTEM (FOR USER)
+            // ============================================================
+            function showToastAlert(notif) {
+                let icon = 'fa-bell';
+                let toastClass = 'toast-assigned';
+                let title = 'Status Updated';
+
+                if (notif.status === 'Resolved') {
+                    icon = 'fa-check-circle';
+                    toastClass = 'toast-resolved';
+                    title = '✅ Complaint Resolved';
+                } else if (notif.status === 'In Progress') {
+                    icon = 'fa-cogs';
+                    toastClass = 'toast-progress';
+                    title = '🔄 In Progress';
+                } else if (notif.status === 'Assigned') {
+                    icon = 'fa-user-check';
+                    toastClass = 'toast-assigned';
+                    title = '👤 Assigned to Agent';
+                } else if (notif.status === 'Pending') {
+                    icon = 'fa-clock';
+                    toastClass = 'toast-pending';
+                    title = '⏳ Pending Review';
+                } else if (notif.status === 'Deleted') {
+                    icon = 'fa-trash';
+                    toastClass = 'toast-pending';
+                    title = '🗑️ Complaint Deleted';
+                }
+
+                const $t = $(`
+                    <div class="cw-toast ${toastClass}">
+                        <div class="toast-icon"><i class="fas ${icon}"></i></div>
+                        <div class="toast-content">
+                            <div class="toast-title">${title}</div>
+                            <div class="toast-msg"><strong>${notif.trackingId}</strong> · ${notif.subject || ''}</div>
+                            <div class="toast-msg">Status: <strong>${notif.status}</strong> ${notif.note ? '· ' + notif.note : ''}</div>
+                            <div class="toast-time">${new Date().toLocaleTimeString()}</div>
+                        </div>
+                    </div>
+                `);
+
+                $('#toastStack').append($t);
+                setTimeout(() => $t.remove(), 6000);
+
+                // Bell shake
+                $('#notifBell').addClass('shake');
+                setTimeout(() => $('#notifBell').removeClass('shake'), 700);
+            }
+
+            // ---- CHECK FOR UPDATES FROM DASHBOARD ----
+            function checkForUpdatesFromDashboard() {
+                // Check if there are any new notifications for this user
+                const notifKey = 'cyberNotifications_' + user.email;
+                let notifs = JSON.parse(localStorage.getItem(notifKey) || '[]');
+
+                // Get unread notifications
+                const unread = notifs.filter(n => !n.read);
+
+                if (unread.length > 0) {
+                    // Show toast for the latest unread notification
+                    const latest = unread[0];
+                    showToastAlert(latest);
+
+                    // Mark it as read so we don't show it again
+                    const updatedNotifs = notifs.map(n => {
+                        if (n.id === latest.id) {
+                            return { ...n, read: true };
+                        }
+                        return n;
+                    });
+                    localStorage.setItem(notifKey, JSON.stringify(updatedNotifs));
+
+                    // Update bell badge
+                    renderNotifPanel();
+                    loadUserComplaints();
+                }
+            }
+
+            // ---- TIP DATA ----
+            const TIP_DATA = {
+                'strong-passwords': {
+                    title: '🔐 Strong Passwords',
+                    icon: 'fa-lock',
+                    description: 'A strong password is your first line of defense against unauthorized access.',
+                    points: [
+                        'Use at least 12 characters (longer is better)',
+                        'Include uppercase and lowercase letters',
+                        'Add numbers and special symbols (!@#$%^&*)',
+                        'Avoid common words, names, or personal information',
+                        'Use a unique password for each account',
+                        'Consider using a password manager'
+                    ]
+                },
+                '2fa': {
+                    title: '🛡️ Two-Factor Authentication',
+                    icon: 'fa-shield-alt',
+                    description: '2FA adds an extra layer of security beyond just your password.',
+                    points: [
+                        'Enable 2FA on all accounts that support it',
+                        'Use authenticator apps (Google Authenticator, Authy)',
+                        'Save backup codes in a secure location',
+                        'Never share your 2FA codes with anyone'
+                    ]
+                },
+                'phishing': {
+                    title: '🎣 Avoid Phishing Attacks',
+                    icon: 'fa-fish',
+                    description: 'Phishing attacks impersonate legitimate organizations to steal your information.',
+                    points: [
+                        'Never click links from unknown senders',
+                        'Check email sender addresses carefully',
+                        'Hover over links to see the real URL',
+                        'Don\'t download attachments from suspicious emails',
+                        'Verify urgent requests through official channels'
+                    ]
+                },
+                'wifi': {
+                    title: '📶 Secure Wi-Fi',
+                    icon: 'fa-wifi',
+                    description: 'Public Wi-Fi networks are often unsecured and can be intercepted by attackers.',
+                    points: [
+                        'Use a VPN on public Wi-Fi networks',
+                        'Avoid accessing sensitive accounts on public Wi-Fi',
+                        'Ensure websites use HTTPS encryption',
+                        'Turn off Wi-Fi auto-connect features'
+                    ]
+                },
+                'backup': {
+                    title: '💾 Regular Data Backup',
+                    icon: 'fa-database',
+                    description: 'Data loss can happen due to ransomware, hardware failure, or accidental deletion.',
+                    points: [
+                        'Follow the 3-2-1 backup rule',
+                        'Schedule automatic backups',
+                        'Test your backups regularly',
+                        'Encrypt sensitive backups'
+                    ]
+                },
+                'updates': {
+                    title: '🔄 Stay Updated',
+                    icon: 'fa-robot',
+                    description: 'Software updates patch known vulnerabilities that attackers actively exploit.',
+                    points: [
+                        'Enable automatic updates when possible',
+                        'Update operating systems, browsers, and apps',
+                        'Keep antivirus and security software current',
+                        'Update firmware on routers and IoT devices'
+                    ]
+                }
+            };
+
+            // ============================================================
+            //  LOGOUT
+            // ============================================================
+            $('#userLogoutBtn').on('click', function() {
+                localStorage.removeItem('userSession');
+                window.location.href = 'login.html';
+            });
+
+            // ============================================================
+            //  TIP MODAL
+            // ============================================================
+            $('.tip-card').on('click', function() {
+                const tipKey = $(this).data('tip');
+                const tip = TIP_DATA[tipKey];
+                if (!tip) return;
+
+                let pointsHtml = '';
+                tip.points.forEach(p => {
+                    pointsHtml += `<li><i class="fas fa-check-circle"></i> ${p}</li>`;
+                });
+
+                $('#tipModalTitle').text(tip.title);
+                $('#tipModalBody').html(`
+                    <div class="text-center">
+                        <div class="tip-detail-icon"><i class="fas ${tip.icon}"></i></div>
+                        <div class="tip-detail-title">${tip.title}</div>
+                        <div class="tip-detail-desc">${tip.description}</div>
+                        <ul class="tip-detail-points">${pointsHtml}</ul>
+                    </div>
+                `);
+
+                $('#tipDetailModal').modal('show');
+            });
+
+            // ============================================================
+            //  NOTIFICATION SYSTEM (Bell Panel)
+            // ============================================================
+            const notifKey = 'cyberNotifications_' + user.email;
+
+            function getNotifs() { return JSON.parse(localStorage.getItem(notifKey) || '[]'); }
+
+            function saveNotifs(n) { localStorage.setItem(notifKey, JSON.stringify(n)); }
+
+            function timeAgo(iso) {
+                const diff = Date.now() - new Date(iso).getTime();
+                const m = Math.floor(diff / 60000);
+                if (m < 1) return 'just now';
+                if (m < 60) return m + 'm ago';
+                const h = Math.floor(m / 60);
+                if (h < 24) return h + 'h ago';
+                const d = Math.floor(h / 24);
+                return d + 'd ago';
+            }
+
+            function renderNotifPanel() {
+                const notifs = getNotifs();
+                const unread = notifs.filter(n => !n.read).length;
+                if (unread > 0) {
+                    $('#notifBadge').show().text(unread > 9 ? '9+' : unread);
+                } else {
+                    $('#notifBadge').hide();
+                }
+
+                if (notifs.length === 0) {
+                    $('#notifList').html(`
+                        <div class="notif-empty">
+                            <i class="fas fa-bell-slash"></i>
+                            You're all caught up.
+                        </div>
+                    `);
+                    return;
+                }
+
+                let html = '';
+                notifs.forEach(n => {
+                    const cls = n.status === 'Resolved' ? 'n-resolved' : (n.status === 'In Progress' ? 'n-progress' :
+                        '');
+                    html += `
+                        <div class="notif-item ${n.read ? '' : 'unread'} ${cls}" data-id="${n.id}">
+                            <div class="notif-icon"><i class="fas ${n.status === 'Resolved' ? 'fa-check-circle' : n.status === 'In Progress' ? 'fa-cogs' : 'fa-bell'}"></i></div>
+                            <div class="notif-body">
+                                <p class="notif-title">${n.trackingId}</p>
+                                <p class="notif-msg"><strong>${n.status}</strong> · ${n.note || ''}</p>
+                                <p class="notif-time">${timeAgo(n.at)}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                $('#notifList').html(html);
+            }
+
+            // ---- NOTIFICATION BELL EVENTS ----
+            $('#notifBell').on('click', function(e) {
+                e.stopPropagation();
+                $('#notifPanel').toggleClass('open');
+            });
+
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.notif-bell-wrap').length) $('#notifPanel').removeClass('open');
+            });
+
+            $('#notifList').on('click', '.notif-item', function() {
+                let notifs = getNotifs();
+                const idx = notifs.findIndex(n => n.id == $(this).data('id'));
+                if (idx !== -1) { notifs[idx].read = true;
+                    saveNotifs(notifs);
+                    renderNotifPanel(); }
+            });
+
+            $('#markAllReadBtn').on('click', function() {
+                saveNotifs(getNotifs().map(n => ({ ...n, read: true })));
+                renderNotifPanel();
+            });
+
+            $('#clearAllNotifBtn').on('click', function() {
+                saveNotifs([]);
+                renderNotifPanel();
+            });
+
+            // ============================================================
+            //  USER COMPLAINTS (Only user's own complaints)
+            // ============================================================
+            function getMine() {
+                return JSON.parse(localStorage.getItem('cyberComplaints') || '[]')
+                    .filter(c => c.email === user.email);
+            }
+
+            function loadUserComplaints() {
+                const userComplaints = getMine();
+                const container = $('#userComplaintList');
+
+                // Stats
+                const total = userComplaints.length;
+                const openCount = userComplaints.filter(c => c.status === 'Pending' || c.status === 'Assigned').length;
+                const progressCount = userComplaints.filter(c => c.status === 'In Progress').length;
+                const resolvedCount = userComplaints.filter(c => c.status === 'Resolved').length;
+
+                animateCount('#statTotal', total);
+                animateCount('#statOpen', openCount);
+                animateCount('#statProgress', progressCount);
+                animateCount('#statResolved', resolvedCount);
+
+                if (userComplaints.length === 0) {
+                    container.html(`
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h6>No complaints yet</h6>
+                            <p class="text-secondary small">Submit a complaint from the homepage with your email.</p>
+                            <a href="index.html#contact" class="btn btn-primary-cyber btn-sm mt-2"><i class="fas fa-plus me-1"></i>Submit</a>
+                        </div>
+                    `);
+                    return;
+                }
+
+                let html = '';
+                userComplaints.slice().reverse().forEach((comp) => {
+                    const statusClass = comp.status === 'Resolved' ? 'status-resolved' :
+                        comp.status === 'In Progress' ? 'status-inprogress' :
+                        comp.status === 'Assigned' ? 'status-assigned' : 'status-pending';
+
+                    const agentName = comp.assignedTo ? (AGENTS[comp.assignedTo] || comp.assignedTo) : null;
+                    const stepIdx = ['Submitted', 'Assigned', 'In Progress', 'Resolved'].indexOf(comp.status);
+                    const pct = Math.round(((stepIdx + 1) / 4) * 100);
+
+                    html += `
+                        <div class="complaint-card">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="tracking-id">${comp.trackingId || 'CW-2026-XXX'}</span>
+                                        <span class="status-badge ${statusClass}">${comp.status || 'Pending'}</span>
+                                    </div>
+                                    <p class="complaint-subject">${comp.subject}</p>
+                                    <div class="complaint-meta">
+                                        <i class="fas fa-tag"></i> ${comp.category}
+                                        <span class="mx-1">·</span>
+                                        <i class="fas fa-flag"></i> ${comp.priority || 'Medium'}
+                                        <span class="mx-1">·</span>
+                                        <i class="far fa-calendar-alt"></i> ${new Date(comp.date).toLocaleDateString()}
+                                    </div>
+                                    ${agentName ? `<div class="complaint-meta"><i class="fas fa-user-tie"></i> Assigned to: ${agentName}</div>` : ''}
+                                </div>
+                            </div>
+                            <div class="progress-track"><div class="fill" data-pct="${pct}"></div></div>
+                        </div>
+                    `;
+                });
+
+                container.html(html);
+
+                requestAnimationFrame(() => {
+                    container.find('.progress-track .fill').each(function() {
+                        $(this).css('width', $(this).data('pct') + '%');
+                    });
+                });
+            }
+
+            function animateCount(sel, target) {
+                const el = document.querySelector(sel);
+                if (!el) return;
+                const start = parseInt(el.textContent) || 0;
+                if (start === target) { el.textContent = target; return; }
+                gsap.to({ val: start }, {
+                    val: target,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    onUpdate: function() { el.textContent = Math.round(this.targets()[0].val); }
+                });
+            }
+
+            // ---- INIT ----
+            loadUserComplaints();
+            renderNotifPanel();
+
+            // ---- CHECK FOR UPDATES FROM DASHBOARD ----
+            // Check for new notifications every 5 seconds
+            setInterval(function() {
+                checkForUpdatesFromDashboard();
+            }, 5000);
+
+            // Also check when storage changes (from dashboard)
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'cyberNotifications_' + user.email) {
+                    renderNotifPanel();
+                    // Check if there's a new unread notification
+                    const notifs = JSON.parse(e.newValue || '[]');
+                    const unread = notifs.filter(n => !n.read);
+                    if (unread.length > 0) {
+                        // Show toast for the latest notification
+                        const latest = unread[0];
+                        showToastAlert(latest);
+
+                        // Mark it as read
+                        const updatedNotifs = notifs.map(n => {
+                            if (n.id === latest.id) {
+                                return { ...n, read: true };
+                            }
+                            return n;
+                        });
+                        localStorage.setItem(e.key, JSON.stringify(updatedNotifs));
+                        renderNotifPanel();
+                        loadUserComplaints();
+                    }
+                }
+                if (e.key === 'cyberComplaints') {
+                    loadUserComplaints();
+                }
+            });
+
+            // ---- Also check for updates from dashboard via storage event ----
+            // This triggers when dashboard updates a complaint status
+            const originalStorage = window.addEventListener;
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'cyberNotifications_' + user.email) {
+                    // Already handled above
+                }
+            });
+
+            // ============================================================
+            //  FRAUD LINK CHECKER
+            // ============================================================
+            const scanCountKey = 'cyberScanCount_' + user.email;
+
+            function getScanCount() { return parseInt(localStorage.getItem(scanCountKey) || '0'); }
+
+            function bumpScanCount() {
+                const c = getScanCount() + 1;
+                localStorage.setItem(scanCountKey, c);
+                $('#scansDoneLabel').html(
+                    `<i class="fas fa-shield-alt" style="color:var(--primary-cyan);"></i>${c} scan${c === 1 ? '' : 's'}`);
+                return c;
+            }
+            $('#scansDoneLabel').html(`<i class="fas fa-shield-alt" style="color:var(--primary-cyan);"></i>${getScanCount()} scans`);
+
+            function analyzeLink(raw) {
+                const checks = [];
+                let score = 0;
+                let normalized = raw;
+                if (!/^https?:\/\//i.test(normalized)) normalized = 'http://' + normalized;
+
+                let urlObj;
+                try { urlObj = new URL(normalized); } catch (e) { urlObj = null; }
+
+                const host = urlObj ? urlObj.hostname.toLowerCase() : '';
+                const isSecure = raw.toLowerCase().startsWith('https://');
+
+                const SHORTENERS = ['bit.ly', 'tinyurl', 'goo.gl', 'ow.ly', 'short.link', 'rb.gy', 'cutt.ly',
+                    'shorturl.at', 'is.gd', 'buff.ly', 'lnkd.in', 't.co', 'fb.me', 'youtu.be', 'tiny.cc', 'short.io'
+                ];
+
+                const DANGEROUS_WORDS = ['login', 'verify', 'confirm', 'secure', 'banking', 'password',
+                    'account', 'update', 'reset', 'validate', 'authenticate', 'identity', 'credential', 'signin'
+                ];
+
+                checks.push({ label: 'Uses HTTPS encryption', level: isSecure ? 'ok' : 'warn' });
+                if (!isSecure) score += 15;
+
+                const shortener = SHORTENERS.find(s => host.includes(s));
+                checks.push({ label: 'URL shortener detected', level: shortener ? 'warn' : 'ok' });
+                if (shortener) score += 25;
+
+                const isIP = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
+                checks.push({ label: 'Raw IP address used', level: isIP ? 'bad' : 'ok' });
+                if (isIP) score += 30;
+
+                const hasAt = raw.includes('@');
+                checks.push({ label: '"@" redirect trick', level: hasAt ? 'bad' : 'ok' });
+                if (hasAt) score += 30;
+
+                const badWord = DANGEROUS_WORDS.find(w => raw.toLowerCase().includes(w));
+                checks.push({ label: 'Sensitive keyword in link', level: badWord ? 'warn' : 'ok' });
+                if (badWord) score += 20;
+
+                const isPunycode = host.includes('xn--');
+                checks.push({ label: 'Punycode/homograph domain', level: isPunycode ? 'bad' : 'ok' });
+                if (isPunycode) score += 25;
+
+                const labels = host.split('.').filter(Boolean);
+                const tooManySubs = labels.length > 4;
+                checks.push({ label: 'Excessive subdomain chain', level: tooManySubs ? 'warn' : 'ok' });
+                if (tooManySubs) score += 15;
+
+                const hyphenCount = (host.match(/-/g) || []).length;
+                checks.push({ label: 'Hyphen-heavy domain', level: hyphenCount >= 3 ? 'warn' : 'ok' });
+                if (hyphenCount >= 3) score += 15;
+
+                const brands = ['paypal', 'google', 'facebook', 'amazon', 'apple', 'microsoft',
+                    'netflix', 'instagram', 'whatsapp', 'linkedin', 'twitter', 'chase'
+                ];
+                let brandFlag = false;
+                for (const brand of brands) {
+                    if (host.includes(brand) && !host.endsWith(brand + '.com')) { brandFlag = true; break; }
+                }
+                checks.push({ label: 'Brand impersonation', level: brandFlag ? 'bad' : 'ok' });
+                if (brandFlag) score += 35;
+
+                const tld = labels.length > 0 ? labels[labels.length - 1] : '';
+                const susTLDs = ['xyz', 'top', 'club', 'online', 'site', 'website', 'space', 'tech', 'store'];
+                const isSuspiciousTLD = susTLDs.includes(tld);
+                checks.push({ label: 'Suspicious TLD (.' + tld + ')', level: isSuspiciousTLD ? 'warn' : 'ok' });
+                if (isSuspiciousTLD) score += 15;
+
+                score = Math.min(100, score);
+                const tier = score >= 55 ? 'danger' : (score >= 25 ? 'suspicious' : 'safe');
+
+                return { checks, score, tier, isSecure };
+            }
+
+            function runScan(link) {
+                const result = analyzeLink(link);
+                const checklistEl = $('#scanChecklist');
+                checklistEl.empty();
+                $('#gaugeWrap').removeClass('show');
+                $('#linkResult').empty();
+
+                result.checks.forEach((c, i) => {
+                    const row = $(`
+                        <div class="scan-item pending" data-i="${i}">
+                            <span class="scan-ico"><i class="fas fa-spinner"></i></span>
+                            <span>${c.label}</span>
+                            <span class="scan-detail">Checking...</span>
+                        </div>
+                    `);
+                    checklistEl.append(row);
+                });
+
+                let i = 0;
+
+                function revealNext() {
+                    if (i >= result.checks.length) {
+                        setTimeout(() => {
+                            renderGauge(result.score, result.tier);
+                            renderVerdict(result, link);
+                            bumpScanCount();
+                        }, 200);
+                        return;
+                    }
+                    const c = result.checks[i];
+                    const row = checklistEl.find(`[data-i="${i}"]`);
+                    row.removeClass('pending').addClass(c.level === 'ok' ? 'ok' : (c.level === 'warn' ? 'warn' : 'bad'))
+                        .addClass('show');
+                    const icon = c.level === 'ok' ? 'fa-check-circle' : (c.level === 'warn' ? 'fa-exclamation-triangle' :
+                        'fa-times-circle');
+                    row.find('.scan-ico').html(`<i class="fas ${icon}"></i>`);
+                    row.find('.scan-detail').text(c.level === 'ok' ? '✓' : (c.level === 'warn' ? '⚠' : '✗'));
+                    i++;
+                    setTimeout(revealNext, 180);
+                }
+                revealNext();
+            }
+
+            function renderGauge(score, tier) {
+                const circumference = 2 * Math.PI * 30;
+                const offset = circumference - (score / 100) * circumference;
+                const color = tier === 'danger' ? '#ff6b6b' : (tier === 'suspicious' ? '#ffc107' : '#00ff64');
+                const verdictText = tier === 'danger' ? '⚠️ High Risk' : (tier === 'suspicious' ? '⚠️ Use Caution' :
+                    '✅ Looks Safe');
+
+                $('#gaugeWrap').addClass('show');
+                const ring = document.getElementById('gaugeRing');
+                ring.style.stroke = color;
+                ring.style.strokeDasharray = circumference;
+                ring.style.strokeDashoffset = circumference;
+                requestAnimationFrame(() => { ring.style.strokeDashoffset = offset; });
+                document.getElementById('gaugeText').style.fill = color;
+
+                gsap.to({ val: 0 }, {
+                    val: score,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    onUpdate: function() { document.getElementById('gaugeText').textContent = Math.round(this.targets()[
+                        0].val); }
+                });
+
+                $('#gaugeVerdict').text(verdictText).css('color', color);
+                $('#gaugeSub').text(`Risk score: ${score} / 100`);
+            }
+
+            function renderVerdict(result, link) {
+                let cls = result.tier === 'danger' ? 'result-danger' : (result.tier === 'suspicious' ? 'result-suspicious' :
+                    'result-safe');
+                let icon = result.tier === 'danger' ? 'fa-skull' : (result.tier === 'suspicious' ? 'fa-exclamation-triangle' :
+                    'fa-check-circle');
+                let heading = result.tier === 'danger' ? 'Dangerous Link!' : (result.tier === 'suspicious' ?
+                    'Suspicious Link' : 'Link Looks Safe');
+                let advice = result.tier === 'danger' ? 'Do not click or enter any information.' :
+                    (result.tier === 'suspicious' ? 'Proceed with caution — verify the sender.' :
+                        'No major red flags found.');
+
+                $('#linkResult').html(`
+                    <div class="${cls}">
+                        <i class="fas ${icon} me-2"></i>
+                        <strong>${heading}</strong>
+                        <p class="mb-0 small mt-1">${advice}</p>
+                        <p class="mb-0 small text-secondary mt-1" style="word-break:break-all;">${link}</p>
+                    </div>
+                `);
+            }
+
+            $('#checkLinkBtn').on('click', function() {
+                const link = $('#linkInput').val().trim();
+                if (!link) {
+                    $('#scanChecklist').empty();
+                    $('#gaugeWrap').removeClass('show');
+                    $('#linkResult').html(
+                        '<div class="text-warning" style="font-size:0.8rem;"><i class="fas fa-exclamation-triangle me-1"></i>Please enter a URL.</div>'
+                        );
+                    return;
+                }
+                runScan(link);
+            });
+
+            $('#linkInput').on('keypress', function(e) {
+                if (e.which === 13) $('#checkLinkBtn').click();
+            });
+
+            // ---- Additional check for notifications when page loads ----
+            setTimeout(function() {
+                checkForUpdatesFromDashboard();
+            }, 1000);
+
+        });
+    </script>
+
+</body>
+</html>
